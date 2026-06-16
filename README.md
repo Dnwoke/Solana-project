@@ -1,0 +1,6 @@
+Q1: What does the delta between processed_at and confirmed_at tell you about network health?
+Answer: The delta measures cluster consensus latency. A low delta indicates a highly efficient cluster where validators quickly reach optimistic consensus on the block. A spike in this delta indicates a heavy network load, a long queue of transactions, or communication bottlenecks among the top consensus nodes.
+Q2: Why should you never use finalized commitment when fetching a blockhash for time-sensitive transactions?
+Answer: Finalized blocks require a supermajority cluster vote, which takes roughly 31 slots (\approx 12-15 seconds) to secure. If you fetch an older blockhash locked to the finalized stage, it has already lost a large chunk of its maximum 150-slot lifespan before your transaction even drops, increasing your vulnerability to an Expired Blockhash error. Always fetch using confirmed or processed.
+Q3: What happens to your bundle if the Jito leader skips their slot?
+Answer: If a leader skips their assigned slot, the block engine cannot turn the pending bundle into an on-chain block. The bundle is automatically dropped, its execution fails, and any embedded tipping instructions are canceled. The user must pull a fresh blockhash, calculate current tip rates, and resubmit to the next scheduled Jito leader window.
